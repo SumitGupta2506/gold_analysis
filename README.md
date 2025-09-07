@@ -1,375 +1,102 @@
-# Gold Price Analysis Project
+# 🏆 Gold Price Analysis
 
-This project analyzes gold price data and creates various visualizations to understand price patterns across different time periods.
+A simple and clean gold price analysis tool that provides insights into gold price trends, patterns, and statistics.
 
-## Requirements
+## 🚀 Quick Start
 
-Install the required packages:
+### Option 1: Command Line Analysis
 ```bash
-pip install pandas numpy matplotlib seaborn jupyter
+python analysis.py
 ```
 
-## Data Structure
+### Option 2: Web Dashboard
+```bash
+python server.py
+```
+Then open http://localhost:5000 in your browser.
 
-The dataset (`data/gold_data.csv`) contains:
-- **Date**: Date in DD-MM-YYYY format
-- **Price**: Closing price of gold
-- **Open, High, Low**: OHLC data
-- **Volume**: Trading volume
+## 📊 Features
 
-## Analysis Requirements
+- **Comprehensive Analysis**: Monthly, yearly, and weekly price trends
+- **Statistical Insights**: Min, max, mean, median prices and volumes
+- **Top Price Tracking**: Highest and lowest price records
+- **Price Trend Analysis**: Overall price change and percentage
+- **Web Dashboard**: Beautiful, responsive web interface
+- **API Endpoints**: JSON data access for integration
 
-The project creates the following visualizations:
+## 📁 Project Structure
 
-1. **Monthly Highest Price**: Graph showing which month has the highest gold price
-2. **Weekly Highest Price**: Graph showing which week of a month has the highest price
-3. **Yearly Highest Price**: Graph showing which year has the highest gold price
-4. **Yearly Lowest Price**: Graph showing which year has the lowest gold price
-5. **Highest Volume**: Graph showing which year and month has the highest volume
-6. **Lowest Volume**: Graph showing which year and month has the lowest volume
-
-## Jupyter Notebook Setup
-
-Create a new Jupyter notebook and run the following cells:
-
-### Cell 1: Import Libraries
-```python
-import pandas as pd
-import numpy as np
-import matplotlib.pyplot as plt
-import seaborn as sns
-from datetime import datetime
-import warnings
-warnings.filterwarnings('ignore')
-
-# Set style for better looking plots
-plt.style.use('seaborn-v0_8')
-sns.set_palette("husl")
-
-# Set figure size for all plots
-plt.rcParams['figure.figsize'] = (12, 8)
-plt.rcParams['font.size'] = 10
+```
+gold-price-analysis/
+├── data/
+│   └── gold_data.csv          # Gold price dataset
+├── analysis.py                # Command-line analysis tool
+├── server.py                  # Web server with dashboard
+├── requirements.txt           # Python dependencies
+└── README.md                  # This file
 ```
 
-### Cell 2: Load and Preprocess Data
-```python
-# Load the data
-df = pd.read_csv('data/gold_data.csv')
+## 🔧 Installation
 
-# Convert Date column to datetime
-df['Date'] = pd.to_datetime(df['Date'], format='%d-%m-%Y')
-
-# Extract year, month, and week information
-df['Year'] = df['Date'].dt.year
-df['Month'] = df['Date'].dt.month
-df['Month_Name'] = df['Date'].dt.strftime('%B')
-df['Week'] = df['Date'].dt.isocalendar().week
-df['Week_of_Month'] = ((df['Date'].dt.day - 1) // 7) + 1
-
-# Display basic information
-print("Dataset Shape:", df.shape)
-print("Columns:", df.columns.tolist())
-print(f"Date Range: {df['Date'].min()} to {df['Date'].max()}")
-df.head()
-```
-
-### Cell 3: Monthly Highest Price Analysis
-```python
-# Calculate average price by month
-monthly_avg = df.groupby('Month_Name')['Price'].mean().reindex([
-    'January', 'February', 'March', 'April', 'May', 'June',
-    'July', 'August', 'September', 'October', 'November', 'December'
-])
-
-# Create the plot
-plt.figure(figsize=(14, 8))
-bars = plt.bar(monthly_avg.index, monthly_avg.values, color='gold', edgecolor='darkgoldenrod', linewidth=1)
-
-# Highlight the highest month
-max_month = monthly_avg.idxmax()
-max_value = monthly_avg.max()
-for i, (month, value) in enumerate(zip(monthly_avg.index, monthly_avg.values)):
-    if month == max_month:
-        bars[i].set_color('red')
-        bars[i].set_edgecolor('darkred')
-        plt.text(i, value + 5, f'${value:.2f}', ha='center', va='bottom', 
-                fontweight='bold', fontsize=12, color='darkred')
-    else:
-        plt.text(i, value + 2, f'${value:.2f}', ha='center', va='bottom', fontsize=10)
-
-plt.title('Average Gold Price by Month', fontsize=16, fontweight='bold', pad=20)
-plt.xlabel('Month', fontsize=12)
-plt.ylabel('Average Price (USD)', fontsize=12)
-plt.xticks(rotation=45)
-plt.grid(axis='y', alpha=0.3)
-plt.tight_layout()
-
-# Add annotation
-plt.figtext(0.5, 0.02, f'Highest average price: {max_month} (${max_value:.2f})', 
-           ha='center', fontsize=12, fontweight='bold', color='darkred')
-
-plt.show()
-print(f"\nHighest average gold price is in {max_month}: ${max_value:.2f}")
-```
-
-### Cell 4: Weekly Highest Price Analysis
-```python
-# Calculate average price by week of month
-weekly_avg = df.groupby('Week_of_Month')['Price'].mean()
-
-# Create the plot
-plt.figure(figsize=(12, 8))
-bars = plt.bar(weekly_avg.index, weekly_avg.values, color='lightblue', edgecolor='navy', linewidth=1)
-
-# Highlight the highest week
-max_week = weekly_avg.idxmax()
-max_value = weekly_avg.max()
-for i, (week, value) in enumerate(zip(weekly_avg.index, weekly_avg.values)):
-    if week == max_week:
-        bars[i].set_color('red')
-        bars[i].set_edgecolor('darkred')
-        plt.text(week, value + 3, f'${value:.2f}', ha='center', va='bottom', 
-                fontweight='bold', fontsize=12, color='darkred')
-    else:
-        plt.text(week, value + 1, f'${value:.2f}', ha='center', va='bottom', fontsize=10)
-
-plt.title('Average Gold Price by Week of Month', fontsize=16, fontweight='bold', pad=20)
-plt.xlabel('Week of Month', fontsize=12)
-plt.ylabel('Average Price (USD)', fontsize=12)
-plt.xticks(range(1, 6))
-plt.grid(axis='y', alpha=0.3)
-plt.tight_layout()
-
-# Add annotation
-week_labels = {1: 'Week 1 (1-7)', 2: 'Week 2 (8-14)', 3: 'Week 3 (15-21)', 4: 'Week 4 (22-28)', 5: 'Week 5 (29-31)'}
-plt.figtext(0.5, 0.02, f'Highest average price: {week_labels[max_week]} (${max_value:.2f})', 
-           ha='center', fontsize=12, fontweight='bold', color='darkred')
-
-plt.show()
-print(f"\nHighest average gold price is in {week_labels[max_week]}: ${max_value:.2f}")
-```
-
-### Cell 5: Yearly Highest Price Analysis
-```python
-# Calculate average price by year
-yearly_avg = df.groupby('Year')['Price'].mean().sort_index()
-
-# Create the plot
-plt.figure(figsize=(14, 8))
-bars = plt.bar(yearly_avg.index, yearly_avg.values, color='gold', edgecolor='darkgoldenrod', linewidth=1)
-
-# Highlight the highest year
-max_year = yearly_avg.idxmax()
-max_value = yearly_avg.max()
-for i, (year, value) in enumerate(zip(yearly_avg.index, yearly_avg.values)):
-    if year == max_year:
-        bars[i].set_color('red')
-        bars[i].set_edgecolor('darkred')
-        plt.text(year, value + 10, f'${value:.2f}', ha='center', va='bottom', 
-                fontweight='bold', fontsize=12, color='darkred')
-    else:
-        plt.text(year, value + 5, f'${value:.2f}', ha='center', va='bottom', fontsize=10)
-
-plt.title('Average Gold Price by Year', fontsize=16, fontweight='bold', pad=20)
-plt.xlabel('Year', fontsize=12)
-plt.ylabel('Average Price (USD)', fontsize=12)
-plt.grid(axis='y', alpha=0.3)
-plt.tight_layout()
-
-# Add annotation
-plt.figtext(0.5, 0.02, f'Highest average price: {max_year} (${max_value:.2f})', 
-           ha='center', fontsize=12, fontweight='bold', color='darkred')
-
-plt.show()
-print(f"\nHighest average gold price is in {max_year}: ${max_value:.2f}")
-```
-
-### Cell 6: Yearly Lowest Price Analysis
-```python
-# Calculate average price by year (reusing from previous cell)
-yearly_avg = df.groupby('Year')['Price'].mean().sort_index()
-
-# Create the plot
-plt.figure(figsize=(14, 8))
-bars = plt.bar(yearly_avg.index, yearly_avg.values, color='lightblue', edgecolor='navy', linewidth=1)
-
-# Highlight the lowest year
-min_year = yearly_avg.idxmin()
-min_value = yearly_avg.min()
-for i, (year, value) in enumerate(zip(yearly_avg.index, yearly_avg.values)):
-    if year == min_year:
-        bars[i].set_color('green')
-        bars[i].set_edgecolor('darkgreen')
-        plt.text(year, value + 10, f'${value:.2f}', ha='center', va='bottom', 
-                fontweight='bold', fontsize=12, color='darkgreen')
-    else:
-        plt.text(year, value + 5, f'${value:.2f}', ha='center', va='bottom', fontsize=10)
-
-plt.title('Average Gold Price by Year (Highlighting Lowest)', fontsize=16, fontweight='bold', pad=20)
-plt.xlabel('Year', fontsize=12)
-plt.ylabel('Average Price (USD)', fontsize=12)
-plt.grid(axis='y', alpha=0.3)
-plt.tight_layout()
-
-# Add annotation
-plt.figtext(0.5, 0.02, f'Lowest average price: {min_year} (${min_value:.2f})', 
-           ha='center', fontsize=12, fontweight='bold', color='darkgreen')
-
-plt.show()
-print(f"\nLowest average gold price is in {min_year}: ${min_value:.2f}")
-```
-
-### Cell 7: Highest Volume Analysis
-```python
-# Calculate average volume by year and month
-volume_by_year_month = df.groupby(['Year', 'Month_Name'])['Volume'].mean().reset_index()
-volume_by_year_month['Year_Month'] = volume_by_year_month['Year'].astype(str) + ' - ' + volume_by_year_month['Month_Name']
-
-# Sort by volume to get top 15
-top_volume = volume_by_year_month.nlargest(15, 'Volume')
-
-# Create the plot
-plt.figure(figsize=(16, 10))
-bars = plt.barh(top_volume['Year_Month'], top_volume['Volume'], color='orange', edgecolor='darkorange', linewidth=1)
-
-# Highlight the highest volume
-max_volume_idx = top_volume['Volume'].idxmax()
-max_volume = top_volume.loc[max_volume_idx, 'Volume']
-max_year_month = top_volume.loc[max_volume_idx, 'Year_Month']
-
-for i, (year_month, volume) in enumerate(zip(top_volume['Year_Month'], top_volume['Volume'])):
-    if volume == max_volume:
-        bars[i].set_color('red')
-        bars[i].set_edgecolor('darkred')
-        plt.text(volume + 5, i, f'{volume:.2f}', ha='left', va='center', 
-                fontweight='bold', fontsize=11, color='darkred')
-    else:
-        plt.text(volume + 2, i, f'{volume:.2f}', ha='left', va='center', fontsize=10)
-
-plt.title('Top 15 Highest Average Volume by Year and Month', fontsize=16, fontweight='bold', pad=20)
-plt.xlabel('Average Volume', fontsize=12)
-plt.ylabel('Year - Month', fontsize=12)
-plt.grid(axis='x', alpha=0.3)
-plt.tight_layout()
-
-# Add annotation
-plt.figtext(0.5, 0.02, f'Highest average volume: {max_year_month} ({max_volume:.2f})', 
-           ha='center', fontsize=12, fontweight='bold', color='darkred')
-
-plt.show()
-print(f"\nHighest average volume is in {max_year_month}: {max_volume:.2f}")
-```
-
-### Cell 8: Lowest Volume Analysis
-```python
-# Calculate average volume by year and month (reusing from previous cell)
-volume_by_year_month = df.groupby(['Year', 'Month_Name'])['Volume'].mean().reset_index()
-volume_by_year_month['Year_Month'] = volume_by_year_month['Year'].astype(str) + ' - ' + volume_by_year_month['Month_Name']
-
-# Sort by volume to get bottom 15 (excluding zero volumes)
-non_zero_volume = volume_by_year_month[volume_by_year_month['Volume'] > 0]
-lowest_volume = non_zero_volume.nsmallest(15, 'Volume')
-
-# Create the plot
-plt.figure(figsize=(16, 10))
-bars = plt.barh(lowest_volume['Year_Month'], lowest_volume['Volume'], color='lightgreen', edgecolor='darkgreen', linewidth=1)
-
-# Highlight the lowest volume
-min_volume_idx = lowest_volume['Volume'].idxmin()
-min_volume = lowest_volume.loc[min_volume_idx, 'Volume']
-min_year_month = lowest_volume.loc[min_volume_idx, 'Year_Month']
-
-for i, (year_month, volume) in enumerate(zip(lowest_volume['Year_Month'], lowest_volume['Volume'])):
-    if volume == min_volume:
-        bars[i].set_color('red')
-        bars[i].set_edgecolor('darkred')
-        plt.text(volume + 0.1, i, f'{volume:.2f}', ha='left', va='center', 
-                fontweight='bold', fontsize=11, color='darkred')
-    else:
-        plt.text(volume + 0.05, i, f'{volume:.2f}', ha='left', va='center', fontsize=10)
-
-plt.title('Top 15 Lowest Average Volume by Year and Month', fontsize=16, fontweight='bold', pad=20)
-plt.xlabel('Average Volume', fontsize=12)
-plt.ylabel('Year - Month', fontsize=12)
-plt.grid(axis='x', alpha=0.3)
-plt.tight_layout()
-
-# Add annotation
-plt.figtext(0.5, 0.02, f'Lowest average volume: {min_year_month} ({min_volume:.2f})', 
-           ha='center', fontsize=12, fontweight='bold', color='darkred')
-
-plt.show()
-print(f"\nLowest average volume is in {min_year_month}: {min_volume:.2f}")
-```
-
-### Cell 9: Additional Analysis - Price Trends Over Time
-```python
-# Create a comprehensive overview plot
-fig, ((ax1, ax2), (ax3, ax4)) = plt.subplots(2, 2, figsize=(20, 16))
-
-# 1. Price trend over time
-df_sorted = df.sort_values('Date')
-ax1.plot(df_sorted['Date'], df_sorted['Price'], color='gold', linewidth=1)
-ax1.set_title('Gold Price Trend Over Time', fontsize=14, fontweight='bold')
-ax1.set_xlabel('Date')
-ax1.set_ylabel('Price (USD)')
-ax1.grid(True, alpha=0.3)
-
-# 2. Volume trend over time
-ax2.plot(df_sorted['Date'], df_sorted['Volume'], color='blue', linewidth=1)
-ax2.set_title('Gold Volume Trend Over Time', fontsize=14, fontweight='bold')
-ax2.set_xlabel('Date')
-ax2.set_ylabel('Volume')
-ax2.grid(True, alpha=0.3)
-
-# 3. Price distribution
-ax3.hist(df['Price'], bins=50, color='gold', edgecolor='darkgoldenrod', alpha=0.7)
-ax3.set_title('Gold Price Distribution', fontsize=14, fontweight='bold')
-ax3.set_xlabel('Price (USD)')
-ax3.set_ylabel('Frequency')
-ax3.grid(True, alpha=0.3)
-
-# 4. Monthly price box plot
-monthly_data = [df[df['Month'] == month]['Price'].values for month in range(1, 13)]
-month_labels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 
-                'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-bp = ax4.boxplot(monthly_data, labels=month_labels, patch_artist=True)
-for patch in bp['boxes']:
-    patch.set_facecolor('lightblue')
-    patch.set_alpha(0.7)
-ax4.set_title('Gold Price Distribution by Month', fontsize=14, fontweight='bold')
-ax4.set_xlabel('Month')
-ax4.set_ylabel('Price (USD)')
-ax4.grid(True, alpha=0.3)
-
-plt.tight_layout()
-plt.show()
-
-# Summary statistics
-print("\n=== SUMMARY STATISTICS ===")
-print(f"Total data points: {len(df)}")
-print(f"Date range: {df['Date'].min()} to {df['Date'].max()}")
-print(f"Price range: ${df['Price'].min():.2f} to ${df['Price'].max():.2f}")
-print(f"Average price: ${df['Price'].mean():.2f}")
-print(f"Average volume: {df['Volume'].mean():.2f}")
-```
-
-## Running the Analysis
-
-1. Start Jupyter notebook:
+1. **Clone or download** this project
+2. **Install dependencies** (optional - for web server):
    ```bash
-   jupyter notebook
+   pip install -r requirements.txt
    ```
+3. **Ensure data file exists**: `data/gold_data.csv`
 
-2. Create a new notebook and copy the code cells from above
+## 📈 Usage
 
-3. Run each cell in sequence to generate all the visualizations
+### Command Line Analysis
+Run the analysis script to see detailed statistics in your terminal:
+```bash
+python analysis.py
+```
 
-## Expected Output
+### Web Dashboard
+Start the web server for an interactive dashboard:
+```bash
+python server.py
+```
+- **Main Dashboard**: http://localhost:5000
+- **API Data**: http://localhost:5000/api/analysis
+- **Raw Data**: http://localhost:5000/api/data
 
-The analysis will generate:
-- 6 main visualization graphs addressing your specific requirements
-- 1 additional comprehensive analysis with 4 subplots
-- Summary statistics for the dataset
+## 📊 Analysis Output
 
-Each graph will highlight the maximum/minimum values in red/green and include annotations with the exact values.
+The tool provides:
+- **Basic Statistics**: Total records, date range, price/volume ranges
+- **Monthly Analysis**: Best and worst performing months
+- **Yearly Analysis**: Best and worst performing years  
+- **Weekly Analysis**: Best performing weeks within months
+- **Price Trends**: Overall price change and percentage
+- **Top Records**: Highest and lowest price records
+
+## 🛠️ Technical Details
+
+- **Language**: Python 3.6+
+- **Dependencies**: Uses only built-in libraries for core analysis
+- **Web Framework**: Flask (optional, for web dashboard)
+- **Data Format**: CSV with Date, Price, Volume columns
+- **Date Format**: DD-MM-YYYY
+
+## 📝 Data Format
+
+The CSV file should contain:
+- `Date`: Date in DD-MM-YYYY format
+- `Price`: Gold price value
+- `Volume`: Trading volume
+
+## 🔄 Updates
+
+To refresh data:
+- **Command Line**: Re-run `python analysis.py`
+- **Web Dashboard**: Click the "Refresh Data" button or reload the page
+
+## 📞 Support
+
+This is a simple, self-contained tool. All analysis is performed using Python's built-in libraries, making it easy to run without complex dependencies.
+
+---
+
+**Note**: The web dashboard requires Flask. For command-line analysis only, no additional dependencies are needed.
